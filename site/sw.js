@@ -15,7 +15,7 @@
  * que ficou guardada nos aparelhos.
  */
 
-var VERSAO = 'v2';
+var VERSAO = 'v3';
 var CACHE_CASCA = 'sinal-' + VERSAO + '-casca';
 var CACHE_DADOS = 'sinal-' + VERSAO + '-dados';
 var ATUAIS = [CACHE_CASCA, CACHE_DADOS];
@@ -28,6 +28,7 @@ var CASCA = [
   './',
   './index.html',
   './app.js',
+  './semana.js',
   './styles.css',
   './manifest.webmanifest',
   './icones/icone-32.png',

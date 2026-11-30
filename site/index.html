@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Sinal — clipping diário</title>
+<title>Sinal — a semana para quem lidera</title>
 <meta name="description" content="Clipping diário montado a partir dos principais veículos nacionais e internacionais, filtrável por tema e por fonte.">
 <meta name="color-scheme" content="light dark">
 <meta name="theme-color" content="#eceeed" media="(prefers-color-scheme: light)">
@@ -23,7 +23,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Newsreader:opsz,wght@6..72,400;6..72,500;6..72,600&family=IBM+Plex+Sans:wght@400;450;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="styles.css">
 </head>
-<body>
+<body data-aba="semana">
 
 <a class="skip-link" href="#results">Pular para as notícias</a>
 
@@ -50,8 +50,18 @@
       <button id="btn-filters" class="btn btn-filters" aria-expanded="false">Filtros <span id="filter-count" class="pill"></span></button>
     </div>
   </div>
+  <div class="wrap vistas-topo">
+    <nav class="abas" aria-label="Vista">
+      <button type="button" class="aba is-on" data-vista-btn="semana" aria-pressed="true">Semana</button>
+      <button type="button" class="aba" data-vista-btn="dia" aria-pressed="false">Dia a dia</button>
+    </nav>
+  </div>
   <div class="wrap statline" id="statline"></div>
 </header>
+
+<main id="semana-view" class="wrap semana" aria-live="polite">
+  <div id="semana-corpo"><p class="sem-carregando">Carregando a edição da semana…</p></div>
+</main>
 
 <div class="wrap layout">
 
@@ -163,5 +173,6 @@
 <div id="aviso" class="aviso" role="status" hidden></div>
 
 <script src="app.js"></script>
+<script src="semana.js"></script>
 </body>
 </html>

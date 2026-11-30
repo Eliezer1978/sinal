@@ -696,3 +696,143 @@ select { cursor: pointer; }
   .art { break-inside: avoid; }
   body { background: #fff; color: #000; }
 }
+
+/* ============================================================
+   Edição semanal — "Sinal da Semana"
+   Mesma gramática do briefing diário: papel frio, acento pinheiro,
+   Newsreader nas manchetes, Plex Mono nos rótulos.
+   ============================================================ */
+
+.vistas-topo { padding-bottom: 10px; }
+.abas { display: inline-flex; gap: 22px; border-bottom: 1px solid var(--line); }
+.aba {
+  font: inherit; font-size: 13.5px; font-weight: 500; letter-spacing: .01em;
+  background: none; border: 0; border-bottom: 2px solid transparent;
+  color: var(--ink-3); padding: 6px 2px 8px; margin-bottom: -1px; cursor: pointer;
+}
+.aba:hover { color: var(--ink); }
+.aba.is-on { color: var(--ink); border-bottom-color: var(--accent); }
+.aba[hidden] { display: none; }
+
+/* o que cada vista esconde */
+body[data-aba="semana"] .layout,
+body[data-aba="semana"] #statline,
+body[data-aba="semana"] #btn-ai,
+body[data-aba="semana"] #btn-filters,
+body[data-aba="semana"] .masthead-actions .seg { display: none !important; }
+body[data-aba="dia"] .semana { display: none; }
+
+.semana { padding-top: 26px; padding-bottom: 72px; }
+#semana-corpo { max-width: 760px; margin: 0 auto; }
+.sem-carregando, .sem-erro { color: var(--ink-3); font-size: 14px; padding: 40px 0; }
+
+.sem-cab { margin-bottom: 26px; }
+.sem-kicker {
+  font-family: var(--mono); font-size: 10.5px; letter-spacing: .1em;
+  text-transform: uppercase; color: var(--accent); margin: 0 0 12px;
+}
+.sem-cab h2 {
+  font-family: var(--display); font-size: 34px; font-weight: 500;
+  letter-spacing: -.02em; line-height: 1.15; margin: 0 0 14px; color: var(--ink);
+  font-variation-settings: 'opsz' 48; text-wrap: balance;
+}
+.sem-abertura { font-size: 16.5px; line-height: 1.6; color: var(--ink-2); margin: 0 0 16px; max-width: var(--read); }
+.sem-sel { display: inline-flex; align-items: center; gap: 10px; margin-top: 4px; }
+.sem-sel select {
+  font: inherit; font-size: 13px; color: var(--ink); background: var(--card);
+  border: 1px solid var(--line); border-radius: var(--radius-sm); padding: 6px 9px;
+}
+
+.sem-rot {
+  display: block; font-family: var(--mono); font-size: 10px; letter-spacing: .09em;
+  text-transform: uppercase; color: var(--ink-3); margin-bottom: 3px;
+}
+
+.sem-rascunho {
+  background: var(--warn-soft); color: var(--warn); border: 1px solid var(--warn);
+  border-radius: var(--radius); padding: 12px 15px; font-size: 13.5px; line-height: 1.5;
+  margin: 0 0 24px;
+}
+.sem-rascunho code { font-family: var(--mono); font-size: 12px; }
+
+.sem-bloco { margin: 0 0 34px; }
+.sem-bloco > h3 {
+  font-family: var(--display); font-size: 22px; font-weight: 500; letter-spacing: -.012em;
+  margin: 0 0 14px; padding-bottom: 9px; border-bottom: 1px solid var(--line); color: var(--ink);
+}
+
+.sem-item {
+  background: var(--card); border: 1px solid var(--line); border-radius: var(--radius);
+  padding: 20px 22px; margin: 0 0 14px; box-shadow: var(--shadow);
+}
+.sem-item h4 {
+  font-family: var(--display); font-size: 20px; font-weight: 500; line-height: 1.25;
+  letter-spacing: -.01em; margin: 0 0 9px; color: var(--ink); text-wrap: balance;
+}
+.sem-fato { margin: 0 0 12px; font-size: 15px; line-height: 1.6; color: var(--ink-2); }
+.sem-importa, .sem-pergunta {
+  margin: 0 0 12px; padding: 2px 0 2px 13px; font-size: 15px; line-height: 1.6; color: var(--ink);
+  border-left: 2px solid var(--accent-line);
+}
+.sem-importa { border-left-color: var(--accent); }
+.sem-importa .sem-rot { color: var(--accent); }
+.sem-pergunta { font-style: italic; color: var(--ink-2); }
+.sem-pergunta .sem-rot { font-style: normal; }
+
+.sem-fontes { margin: 14px 0 0; padding-top: 11px; border-top: 1px solid var(--line-soft); }
+.sem-fontes ul { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 6px 8px; }
+.sem-fontes a {
+  display: inline-block; font-size: 12.5px; color: var(--ink-2); text-decoration: none;
+  border: 1px solid var(--line); border-radius: 999px; padding: 3px 10px; background: var(--bg);
+}
+.sem-fontes a:hover { color: var(--accent); border-color: var(--accent-line); background: var(--accent-soft); }
+.sem-fontes li:not(:has(a)) { font-size: 12.5px; color: var(--ink-3); }
+.sem-unica {
+  margin: 10px 0 0; font-size: 12.5px; color: var(--warn);
+  background: var(--warn-soft); border-radius: var(--radius-sm); padding: 6px 10px;
+}
+
+.sem-caminho {
+  background: var(--accent-soft); border: 1px solid var(--accent-line); border-left: 3px solid var(--accent);
+  border-radius: var(--radius); padding: 20px 24px; margin: 0 0 30px;
+}
+.sem-caminho h3 {
+  font-family: var(--mono); font-size: 10.5px; letter-spacing: .1em; text-transform: uppercase;
+  color: var(--accent); margin: 0 0 8px; font-weight: 500;
+}
+.sem-caminho p { margin: 0; font-family: var(--display); font-size: 19px; line-height: 1.5; color: var(--ink); }
+
+.sem-zap {
+  background: var(--card); border: 1px solid var(--line); border-radius: var(--radius);
+  padding: 4px 20px 18px; margin: 0 0 26px;
+}
+.sem-zap summary {
+  cursor: pointer; padding: 14px 0; font-size: 14.5px; font-weight: 600; color: var(--ink);
+}
+.sem-zap-dica { margin: 0 0 10px; font-size: 13px; color: var(--ink-3); line-height: 1.5; }
+.sem-zap textarea {
+  width: 100%; box-sizing: border-box; font-family: var(--sans); font-size: 14px; line-height: 1.5;
+  color: var(--ink); background: var(--bg); border: 1px solid var(--line);
+  border-radius: var(--radius-sm); padding: 12px 14px; resize: vertical; min-height: 220px;
+}
+.sem-zap-acoes { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 12px; }
+.sem-zap-acoes .btn { text-decoration: none; display: inline-block; }
+.sem-zap-conta { margin-left: auto; font-family: var(--mono); font-size: 11px; color: var(--ink-3); }
+
+.sem-rodape { font-size: 12.5px; color: var(--ink-3); line-height: 1.55; border-top: 1px solid var(--line); padding-top: 14px; }
+.sem-rodape p { margin: 0; }
+
+@media (max-width: 560px) {
+  .sem-cab h2 { font-size: 26px; }
+  .sem-item { padding: 17px 16px; }
+  .sem-item h4 { font-size: 18px; }
+  .sem-bloco > h3 { font-size: 20px; }
+  .sem-caminho p { font-size: 17px; }
+  .sem-zap { padding: 2px 14px 16px; }
+  .sem-zap-conta { margin-left: 0; width: 100%; }
+}
+
+@media print {
+  .vistas-topo, .sem-zap, .sem-sel { display: none !important; }
+  .sem-item { box-shadow: none; break-inside: avoid; }
+}
