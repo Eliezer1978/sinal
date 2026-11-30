@@ -190,6 +190,68 @@ edite `collector/icones.mjs` e rode de novo.
 
 ---
 
+## A edição semanal (Sinal da Semana)
+
+O clipping diário responde "o que saiu hoje?". A edição semanal responde à
+pergunta de quem lidera: **"o que, desta semana, muda uma decisão minha?"**. É
+a primeira tela do site e foi desenhada para alimentar a comunidade no
+WhatsApp.
+
+Toda segunda de madrugada (domingo às 21h47 em Brasília, com reserva às 7h17 de
+segunda) o robô fecha a semana de segunda a domingo e publica
+`site/data/semanas/AAAA-Www.json`. O que ela faz, em ordem:
+
+1. **Junta** os 7 dias do acervo, sem repetir matéria.
+2. **Tira o ruído** que o RSS traz e não é notícia: vagas de emprego,
+   cotação de ação, ofertas de Black Friday, "print edition". As regras estão
+   em `RUIDO`, no topo de `collector/semana.mjs`, e cada uma existe porque
+   apareceu de verdade no acervo.
+3. **Monta ~150 candidatas** equilibradas entre Brasil (38%), mundo (40%) e
+   gestão/liderança (22%), com no máximo 6 por veículo. Sem essa reserva as
+   fontes em inglês, que são a maioria, engolem o resto. A ordenação usa
+   quantos **veículos diferentes** cobriram o mesmo fato, não quantas matérias:
+   o `clusterSize` do coletor conta despachos, e uma agência com 30 despachos
+   sobre a Black Friday parecia "cobertura de 30".
+4. **Pede a um modelo o trabalho editorial**: escolher o que importa, juntar o
+   que é o mesmo fato em idiomas diferentes (coisa que o agrupamento lexical
+   não consegue) e escrever, para cada assunto, *o que aconteceu*, *por que
+   importa para quem lidera* e *uma pergunta para levar ao time*. A edição
+   fecha com um "caminho" prático.
+5. **Resolve as fontes em código.** O modelo só pode citar ids que recebeu; cada
+   id vira veículo e link reais. Assunto que sobra sem fonte válida é
+   descartado, e assunto apoiado em um único veículo aparece marcado.
+6. **Monta a mensagem do WhatsApp a partir da estrutura**, nunca do modelo,
+   para site e mensagem não divergirem. No site ela fica num campo editável,
+   com os botões *Copiar mensagem* e *Abrir no WhatsApp*.
+
+Os quatro blocos são Brasil que move negócios, Mundo que chega aqui, Gente e
+liderança e Radar da semana. O tom e o critério de entrada ("o teste do
+líder") estão no prompt de `sistema()`, em `collector/semana.mjs`: é ali que
+se ajusta o que entra e como se escreve.
+
+**Sem chave de API** a edição sai como **rascunho**: as matérias mais fortes de
+cada bloco, com fontes, mas sem a análise. O site avisa em amarelo, no topo, que
+é rascunho. Nada quebra.
+
+**O que você faz toda semana:** abrir o site, ler a edição (cinco minutos),
+ajustar a mensagem no campo do WhatsApp se quiser e copiar. O envio é seu, de
+propósito: mantém a voz pessoal da comunidade e evita as regras do WhatsApp
+contra disparo automático.
+
+Para refazer uma edição na hora: **Actions → Coleta diária → Run workflow →
+`so-semana`**. Para outra semana, defina `SEMANA_FIM` (um domingo, AAAA-MM-DD) ao
+rodar na sua máquina com `npm run semana`.
+
+| Variável | Padrão | Efeito |
+|---|---|---|
+| `SEMANA_FIM` | último domingo | Último dia da semana a montar |
+| `SEMANA_CANDIDATAS` | 150 | Quantas matérias o modelo recebe |
+| `SEMANA_POR_FONTE` | 6 | Teto de candidatas por veículo |
+| `SEMANA_MODEL` | descoberta automática | Fixa o modelo |
+| `SITE_URL` | `https://eliezer1978.github.io/sinal/` | Link que vai na mensagem |
+
+---
+
 ## Mexer nas fontes
 
 Tudo mora em `collector/feeds.json`. Cada fonte é um objeto:
@@ -391,6 +453,7 @@ collector/
   cluster.mjs         agrupamento de matérias sobre o mesmo fato
   enrich.mjs          tradução e análise do dia (opcional)
   saida.mjs           grava a edição, o arquivo do dia e o índice do acervo
+  semana.mjs          edição semanal: seleção, texto editorial e mensagem do WhatsApp
   prune.mjs           poda o acervo além de 30 dias
   icones.mjs          gera os ícones do aplicativo
   build-preview.mjs   gera a prévia de arquivo único
@@ -398,6 +461,7 @@ site/
   index.html          estrutura da página
   styles.css          identidade visual, temas claro e escuro
   app.js              filtros, busca, favoritos, descartes, tudo no navegador
+  semana.js           aba "Semana": edição semanal e mensagem do WhatsApp
   sw.js               funcionamento offline e abertura instantânea
   manifest.webmanifest  o que faz o site virar aplicativo instalável
   icones/             ícones do aplicativo, em PNG
