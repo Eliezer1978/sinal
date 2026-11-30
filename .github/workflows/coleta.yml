@@ -32,6 +32,11 @@ on:
     - cron: '41 9 * * *'      # 06:41 em Brasília — coleta
     - cron: '11 11 * * *'     # 08:11 em Brasília — coleta
     - cron: '26 10 * * 1,4'   # 07:26 em Brasília, segundas e quintas — coleta + tradução
+    # Edição semanal ("Sinal da Semana"). Fecha a semana de segunda a domingo.
+    # Dois disparos pelo mesmo motivo dos de cima: o segundo só trabalha se o
+    # primeiro não conseguiu publicar a edição com IA.
+    - cron: '47 0 * * 1'      # 21:47 de domingo em Brasília — edição semanal
+    - cron: '17 10 * * 1'     # 07:17 de segunda em Brasília — reserva da edição semanal
   workflow_dispatch:
     inputs:
       tarefa:
@@ -39,8 +44,9 @@ on:
         type: choice
         default: tudo
         options:
-          - tudo          # coletar e traduzir o que estiver faltando
+          - tudo          # coletar, traduzir o que faltar e refazer a edição semanal
           - so-coleta     # só capturar o dia, sem gastar API
+          - so-semana     # só refazer a edição semanal (gasta API)
 
 permissions:
   contents: write
@@ -55,6 +61,9 @@ env:
   # Mantenha igual ao cron de tradução acima. O job 'decidir' compara as duas
   # strings para saber se este disparo é um dia de traduzir.
   CRON_TRADUCAO: '26 10 * * 1,4'
+  # Idem para a edição semanal: os dois disparos dela.
+  CRON_SEMANA_1: '47 0 * * 1'
+  CRON_SEMANA_2: '17 10 * * 1'
 
 jobs:
   # Decide o que há para fazer. Sai em segundos quando não há nada.
@@ -63,6 +72,7 @@ jobs:
     outputs:
       coletar: ${{ steps.checar.outputs.coletar }}
       traduzir: ${{ steps.checar.outputs.traduzir }}
+      semana: ${{ steps.checar.outputs.semana }}
     steps:
       - uses: actions/checkout@v4
 
@@ -74,9 +84,12 @@ jobs:
           AGENDA='${{ github.event.schedule }}'
           TAREFA='${{ github.event.inputs.tarefa }}'
 
+          SEMANA=nao
           if [ "$EVENTO" != "schedule" ]; then
             COLETAR=sim
             if [ "$TAREFA" = "so-coleta" ]; then TRADUZIR=nao; else TRADUZIR=sim; fi
+            if [ "$TAREFA" = "so-semana" ]; then COLETAR=nao; TRADUZIR=nao; SEMANA=sim; fi
+            if [ "$TAREFA" = "tudo" ] || [ -z "$TAREFA" ]; then SEMANA=sim; fi
             echo "Execução manual (${TAREFA:-tudo})." >> "$GITHUB_STEP_SUMMARY"
           else
             if [ "$AGENDA" = "$CRON_TRADUCAO" ]; then TRADUZIR=sim; else TRADUZIR=nao; fi
@@ -89,14 +102,19 @@ jobs:
             fi
           fi
 
+          if [ "$EVENTO" = "schedule" ] && { [ "$AGENDA" = "$CRON_SEMANA_1" ] || [ "$AGENDA" = "$CRON_SEMANA_2" ]; }; then
+            SEMANA=sim
+          fi
+
           echo "coletar=$COLETAR"   >> "$GITHUB_OUTPUT"
           echo "traduzir=$TRADUZIR" >> "$GITHUB_OUTPUT"
+          echo "semana=$SEMANA"     >> "$GITHUB_OUTPUT"
           echo "" >> "$GITHUB_STEP_SUMMARY"
-          echo "Coletar: **$COLETAR** · Traduzir: **$TRADUZIR**" >> "$GITHUB_STEP_SUMMARY"
+          echo "Coletar: **$COLETAR** · Traduzir: **$TRADUZIR** · Edição semanal: **$SEMANA**" >> "$GITHUB_STEP_SUMMARY"
 
   executar:
     needs: decidir
-    if: needs.decidir.outputs.coletar == 'sim' || needs.decidir.outputs.traduzir == 'sim'
+    if: needs.decidir.outputs.coletar == 'sim' || needs.decidir.outputs.traduzir == 'sim' || needs.decidir.outputs.semana == 'sim'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -143,6 +161,17 @@ jobs:
           # Válvula de segurança da execução inteira: 7 dias × 150 = 1050.
           # Precisa comportar a recuperação de uma semana de uma vez só.
           MAX_TRANSLATE_TOTAL: '1050'
+
+      # Edição semanal. Vem depois da coleta e da tradução, para enxergar o
+      # acervo mais completo possível. Em disparo agendado só trabalha se a
+      # edição da semana ainda não saiu com IA; manualmente, sempre refaz.
+      - name: Montar a edição semanal
+        if: needs.decidir.outputs.semana == 'sim'
+        run: node collector/semana.mjs
+        env:
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+          SEMANA_SO_SE_FALTAR: ${{ github.event_name == 'schedule' && '1' || '' }}
+          SITE_URL: https://${{ github.repository_owner }}.github.io/${{ github.event.repository.name }}/
 
       - name: Podar o acervo além de 30 dias
         run: node collector/prune.mjs
@@ -195,6 +224,10 @@ jobs:
             }
             if (d.aiNote) l.push('- ' + d.aiNote);
             if (d.acervo) l.push('- Acervo: **' + d.acervo.dias.length + '** dia(s) guardado(s)');
+            try {
+              const sx = require('./site/data/semanas/indice.json').semanas[0];
+              if (sx) l.push('- Edição semanal mais recente: **' + sx.semana + '** (' + sx.rotulo + ') · ' + (sx.modo === 'ia' ? 'escrita com IA' : '**rascunho, sem IA**'));
+            } catch (e) { /* ainda não há edição semanal */ }
             const down = d.sources.filter(s => !s.ok);
             if (down.length) {
               l.push('');
